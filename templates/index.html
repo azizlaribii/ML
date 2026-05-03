@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction des Ventes Mensuelles -- Mission B1</title>
+    <style>
+        :root {
+            --bg-card: #121c2e;
+            --bg-input: #19263d;
+            --text-primary: #e6edf6;
+            --text-muted: #a7b4c8;
+            --accent: #2ea8ff;
+            --danger: #dc3545;
+            --success: #2f9e44;
+            --border: #273554;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 20% 20%, #1d2b45 0%, transparent 45%),
+                radial-gradient(circle at 80% 0%, #14314a 0%, transparent 35%),
+                linear-gradient(180deg, #0b111d 0%, #090f1a 100%);
+            min-height: 100vh;
+            padding: 32px 16px 60px;
+        }
+        .container { max-width: 860px; margin: 0 auto; }
+        .header { margin-bottom: 24px; }
+        .title { margin: 0 0 8px; font-size: 1.95rem; }
+        .subtitle { margin: 0; color: var(--text-muted); font-size: 0.98rem; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+        form { display: grid; gap: 16px; }
+        .group {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: rgba(15, 25, 42, 0.6);
+        }
+        .group h3 { margin: 0 0 12px; font-size: 1rem; color: #c7d5ea; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 5px;
+            color: #c0cde0;
+        }
+        input, select {
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid #34476f;
+            border-radius: 8px;
+            padding: 10px 11px;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #1685d8, #2ea8ff);
+            color: #07121f;
+            cursor: pointer;
+        }
+        .feedback {
+            margin-top: 18px;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid transparent;
+        }
+        .feedback.error {
+            background: rgba(220, 53, 69, 0.16);
+            border-color: rgba(220, 53, 69, 0.35);
+            color: #ffd3d8;
+        }
+        .feedback.ok {
+            background: rgba(47, 158, 68, 0.18);
+            border-color: rgba(47, 158, 68, 0.42);
+        }
+        .result-line { margin: 4px 0; }
+        .big {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .target-label {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        th { color: var(--text-muted); font-weight: 500; }
+        .hint { color: var(--text-muted); font-size: 0.85rem; }
+        .meta {
+            margin-top: 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Mission B1 -- Prediction des Ventes Mensuelles</h1>
+            <p class="subtitle">
+                Le modele predit le total des ventes d'un produit pour un mois cible,
+                en utilisant les ventes / quantites / prix des 3 mois precedents.
+            </p>
+        </header>
+
+        <section class="card">
+            <form method="POST" novalidate>
+                <div class="group">
+                    <h3>Choix de la prediction</h3>
+                    <div class="grid">
+                        <div>
+                            <label for="product">Produit</label>
+                            <select name="product" id="product" required>
+                                <option value="">-- Choisir --</option>
+                                {% for p in products %}
+                                <option value="{{ p }}" {% if form_values.get('product') == p %}selected{% endif %}>{{ p }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="year">Annee cible</label>
+                            <input type="number" min="2020" max="2030" name="year" id="year" required
+                                   value="{{ form_values.get('year', '2023') }}">
+                        </div>
+                        <div>
+                            <label for="month">Mois cible</label>
+                            <select name="month" id="month" required>
+                                <option value="">-- Mois --</option>
+                                {% for m in range(1, 13) %}
+                                <option value="{{ m }}" {% if form_values.get('month')|string == m|string %}selected{% endif %}>{{ "%02d"|format(m) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <p class="hint" style="margin-top:10px;">
+                        Historique disponible : <strong>{{ history_min }}</strong> a <strong>{{ history_max }}</strong>.
+                        On peut predire un mois si au moins 3 mois d'historique anterieur existent pour le produit choisi.
+                    </p>
+                </div>
+
+                <button type="submit">Predire les ventes du mois</button>
+            </form>
+
+            {% if error_message %}
+            <div class="feedback error">
+                <strong>Erreur :</strong> {{ error_message }}
+            </div>
+            {% endif %}
+
+            {% if result is not none %}
+            <div class="feedback ok">
+                <p class="target-label">Prediction pour {{ target_label }}</p>
+                <p class="result-line">Ventes predites :</p>
+                <p class="big">{{ "{:,.2f}".format(result).replace(",", " ") }}</p>
+
+                {% if actual is not none %}
+                <p class="result-line">Ventes reelles (depuis B1.csv) : <strong>{{ "{:,.2f}".format(actual).replace(",", " ") }}</strong></p>
+                <p class="result-line">Ecart : <strong>{{ "{:,.2f}".format(diff).replace(",", " ") }}</strong></p>
+                {% else %}
+                <p class="result-line"><em>Aucune donnee reelle disponible pour ce mois (prediction du futur).</em></p>
+                {% endif %}
+
+                <p class="result-line" style="margin-top:14px;"><strong>Lags utilises (3 mois precedents)</strong></p>
+                <table>
+                    <thead>
+                        <tr><th>Mois</th><th>Ventes</th><th>Quantite</th><th>Prix moyen</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history_used %}
+                        <tr>
+                            <td>{{ h.date }}</td>
+                            <td>{{ "{:,.2f}".format(h.ventes).replace(",", " ") }}</td>
+                            <td>{{ h.qty }}</td>
+                            <td>{{ "{:,.2f}".format(h.prix_moyen).replace(",", " ") }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <p class="meta">TENEXA -- Mission B1 -- Deploiement Flask</p>
+        </section>
+    </div>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stockout Risk -- Mission B3</title>
+
+    <style>
+        :root {
+            --bg-card: #121c2e;
+            --bg-input: #19263d;
+            --text-primary: #e6edf6;
+            --text-muted: #a7b4c8;
+            --accent: #2ea8ff;
+            --danger: #dc3545;
+            --warning: #f59f00;
+            --success: #2f9e44;
+            --border: #273554;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 20% 20%, #1d2b45 0%, transparent 45%),
+                radial-gradient(circle at 80% 0%, #14314a 0%, transparent 35%),
+                linear-gradient(180deg, #0b111d 0%, #090f1a 100%);
+            min-height: 100vh;
+            padding: 32px 16px 60px;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .title {
+            margin: 0 0 8px;
+            font-size: 1.95rem;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .group {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: rgba(15, 25, 42, 0.6);
+        }
+
+        .group h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: #c7d5ea;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 5px;
+            color: #c0cde0;
+        }
+
+        input, select {
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid #34476f;
+            border-radius: 8px;
+            padding: 10px 11px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #1685d8, #2ea8ff);
+            color: #07121f;
+            cursor: pointer;
+        }
+
+        .hint {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .feedback {
+            margin-top: 18px;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid transparent;
+        }
+
+        .feedback.error {
+            background: rgba(220, 53, 69, 0.16);
+            border-color: rgba(220, 53, 69, 0.35);
+            color: #ffd3d8;
+        }
+
+        .feedback.ok {
+            background: rgba(47, 158, 68, 0.14);
+            border-color: rgba(47, 158, 68, 0.32);
+        }
+
+        .risk {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            margin: 8px 0 12px;
+        }
+
+        .risk.high {
+            background: rgba(220, 53, 69, 0.22);
+            color: #ffd3d8;
+            border: 1px solid rgba(220, 53, 69, 0.5);
+        }
+
+        .risk.medium {
+            background: rgba(245, 159, 0, 0.22);
+            color: #ffe8b5;
+            border: 1px solid rgba(245, 159, 0, 0.5);
+        }
+
+        .risk.low {
+            background: rgba(47, 158, 68, 0.22);
+            color: #d3f9d8;
+            border: 1px solid rgba(47, 158, 68, 0.5);
+        }
+
+        .big {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 6px 0;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .metric {
+            background: rgba(10, 18, 32, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .metric strong {
+            font-size: 1.05rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .meta {
+            margin-top: 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Mission B3 -- Prediction de Rupture de Stock</h1>
+
+            <p class="subtitle">
+                Cette mission analyse les ventes historiques, le stock actuel et le delai de livraison
+                pour estimer le risque de rupture et recommander une quantite de reapprovisionnement.
+            </p>
+        </header>
+
+        <section class="card">
+            <form method="POST" novalidate>
+                <div class="group">
+                    <h3>Informations stock</h3>
+
+                    <div class="grid">
+                        <div>
+                            <label for="item">Produit</label>
+                            <select name="item" id="item" required>
+                                {% for item in items %}
+                                <option value="{{ item }}" {% if form_values.get('item') == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="current_stock">Stock actuel</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                name="current_stock"
+                                id="current_stock"
+                                required
+                                value="{{ form_values.get('current_stock', '100') }}"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="lead_time_days">Delai livraison</label>
+                            <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                name="lead_time_days"
+                                id="lead_time_days"
+                                required
+                                value="{{ form_values.get('lead_time_days', '7') }}"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="coverage_days">Couverture souhaitee</label>
+                            <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                name="coverage_days"
+                                id="coverage_days"
+                                required
+                                value="{{ form_values.get('coverage_days', '30') }}"
+                            >
+                        </div>
+                    </div>
+
+                    <p class="hint" style="margin-top:10px;">
+                        Historique disponible :
+                        <strong>{{ history_min }}</strong> a <strong>{{ history_max }}</strong>.
+                        La couverture souhaitee represente le nombre de jours de stock a garder apres reapprovisionnement.
+                    </p>
+                </div>
+
+                <button type="submit">Analyser le risque de rupture</button>
+            </form>
+
+            {% if error_message %}
+            <div class="feedback error">
+                <strong>Erreur :</strong> {{ error_message }}
+            </div>
+            {% endif %}
+
+            {% if result %}
+            <div class="feedback ok">
+                <p class="big">{{ result.item }}</p>
+
+                <div class="risk {{ result.risk_class }}">
+                    {{ result.risk_label }}
+                </div>
+
+                <p>
+                    <strong>Explication :</strong>
+                    {{ result.explanation }}
+                </p>
+
+                <div class="metric-grid">
+                    <div class="metric">
+                        <span>Demande moyenne / jour</span>
+                        <strong>{{ "{:,.2f}".format(result.daily_demand).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Stock actuel</span>
+                        <strong>{{ "{:,.2f}".format(result.current_stock).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Jours avant rupture</span>
+                        {% if result.days_until_stockout is not none %}
+                        <strong>{{ "{:,.2f}".format(result.days_until_stockout).replace(",", " ") }} jours</strong>
+                        {% else %}
+                        <strong>Non calcule</strong>
+                        {% endif %}
+                    </div>
+
+                    <div class="metric">
+                        <span>Besoin pendant livraison</span>
+                        <strong>{{ "{:,.2f}".format(result.demand_during_lead_time).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Point de commande</span>
+                        <strong>{{ result.reorder_point }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Quantite recommandee</span>
+                        <strong>{{ result.recommended_order }}</strong>
+                    </div>
+                </div>
+
+                <p style="margin-top:16px;">
+                    <strong>Statistiques historiques du produit</strong>
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ventes totales</th>
+                            <th>Moyenne globale / jour</th>
+                            <th>Moyenne 30 jours</th>
+                            <th>Moyenne 90 jours</th>
+                            <th>Max / jour</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>{{ result.item_stats.total_sold }}</td>
+                            <td>{{ result.item_stats.avg_daily_demand }}</td>
+                            <td>{{ result.item_stats.last_30_daily_demand }}</td>
+                            <td>{{ result.item_stats.last_90_daily_demand }}</td>
+                            <td>{{ result.item_stats.max_daily_sales }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <p class="meta">TENEXA -- Mission B3 -- Deploiement Flask</p>
+        </section>
+    </div>
+</body>
+</html>

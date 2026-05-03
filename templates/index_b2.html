@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segmentation Client -- Mission B2</title>
+
+    <style>
+        :root {
+            --bg-card: #121c2e;
+            --bg-input: #19263d;
+            --text-primary: #e6edf6;
+            --text-muted: #a7b4c8;
+            --accent: #2ea8ff;
+            --danger: #dc3545;
+            --success: #2f9e44;
+            --border: #273554;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 20% 20%, #1d2b45 0%, transparent 45%),
+                radial-gradient(circle at 80% 0%, #14314a 0%, transparent 35%),
+                linear-gradient(180deg, #0b111d 0%, #090f1a 100%);
+            min-height: 100vh;
+            padding: 32px 16px 60px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .title {
+            margin: 0 0 8px;
+            font-size: 1.95rem;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .group {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: rgba(15, 25, 42, 0.6);
+        }
+
+        .group h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: #c7d5ea;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 5px;
+            color: #c0cde0;
+        }
+
+        input {
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid #34476f;
+            border-radius: 8px;
+            padding: 10px 11px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #1685d8, #2ea8ff);
+            color: #07121f;
+            cursor: pointer;
+        }
+
+        .feedback {
+            margin-top: 18px;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid transparent;
+        }
+
+        .feedback.error {
+            background: rgba(220, 53, 69, 0.16);
+            border-color: rgba(220, 53, 69, 0.35);
+            color: #ffd3d8;
+        }
+
+        .feedback.ok {
+            background: rgba(47, 158, 68, 0.18);
+            border-color: rgba(47, 158, 68, 0.42);
+        }
+
+        .target-label {
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .big {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 8px 0;
+        }
+
+        .hint {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .metric {
+            background: rgba(10, 18, 32, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .metric strong {
+            font-size: 1.05rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .meta {
+            margin-top: 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Mission B2 -- Segmentation Client</h1>
+
+            <p class="subtitle">
+                Comprendre les profils clients pour personnaliser les offres.
+                Le modele regroupe les clients selon leur comportement d'achat :
+                total achats, panier moyen, frequence d'achat et taux de retour.
+            </p>
+        </header>
+
+        <section class="card">
+            <form method="POST" novalidate>
+                <div class="group">
+                    <h3>Informations client</h3>
+
+                    <div class="grid">
+                        <div>
+                            <label for="total_purchases">Total achats</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                name="total_purchases"
+                                id="total_purchases"
+                                required
+                                value="{{ form_values.get('total_purchases', '50000') }}"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="avg_order_value">Panier moyen</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                name="avg_order_value"
+                                id="avg_order_value"
+                                required
+                                value="{{ form_values.get('avg_order_value', '2500') }}"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="purchase_frequency">Frequence achat</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                name="purchase_frequency"
+                                id="purchase_frequency"
+                                required
+                                value="{{ form_values.get('purchase_frequency', '50') }}"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="returns_rate">Taux de retour</label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                name="returns_rate"
+                                id="returns_rate"
+                                required
+                                value="{{ form_values.get('returns_rate', '0.20') }}"
+                            >
+                        </div>
+                    </div>
+
+                    <p class="hint" style="margin-top:10px;">
+                        Exemple : <strong>returns_rate = 0.20</strong> signifie 20%.
+                        Dataset utilise : <strong>{{ summary.rows }}</strong> clients.
+                    </p>
+                </div>
+
+                <button type="submit">Predire le segment client</button>
+            </form>
+
+            {% if error_message %}
+            <div class="feedback error">
+                <strong>Erreur :</strong> {{ error_message }}
+            </div>
+            {% endif %}
+
+            {% if result %}
+            <div class="feedback ok">
+                <p class="target-label">Segment predit</p>
+
+                <p class="big">{{ result.label }}</p>
+
+                <p>
+                    <strong>Score business :</strong>
+                    {{ "{:,.2f}".format(result.business_score).replace(",", " ") }} / 100
+                </p>
+
+                <p>
+                    <strong>Cluster ML :</strong>
+                    {{ result.cluster }}
+                </p>
+
+                <p>
+                    <strong>Conseil :</strong>
+                    {{ result.advice }}
+                </p>
+
+                <div class="metric-grid">
+                    <div class="metric">
+                        <span>Total achats saisi</span>
+                        <strong>{{ "{:,.2f}".format(result.input_values.total_purchases).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Panier moyen saisi</span>
+                        <strong>{{ "{:,.2f}".format(result.input_values.avg_order_value).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Frequence saisie</span>
+                        <strong>{{ "{:,.2f}".format(result.input_values.purchase_frequency).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Taux retour saisi</span>
+                        <strong>{{ "{:,.2f}".format(result.input_values.returns_rate * 100).replace(",", " ") }}%</strong>
+                    </div>
+                </div>
+
+                <p style="margin-top:16px;">
+                    <strong>Profil moyen du segment trouve</strong>
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Total achats moyen</th>
+                            <th>Panier moyen</th>
+                            <th>Frequence moyenne</th>
+                            <th>Taux retour moyen</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>{{ "{:,.2f}".format(result.cluster_profile.total_purchases).replace(",", " ") }}</td>
+                            <td>{{ "{:,.2f}".format(result.cluster_profile.avg_order_value).replace(",", " ") }}</td>
+                            <td>{{ "{:,.2f}".format(result.cluster_profile.purchase_frequency).replace(",", " ") }}</td>
+                            <td>{{ "{:,.2f}".format(result.cluster_profile.returns_rate * 100).replace(",", " ") }}%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <p class="meta">TENEXA -- Mission B2 -- Deploiement Flask</p>
+        </section>
+    </div>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotions Ciblees -- Mission B4</title>
+
+    <style>
+        :root {
+            --bg-card: #121c2e;
+            --bg-input: #19263d;
+            --text-primary: #e6edf6;
+            --text-muted: #a7b4c8;
+            --accent: #2ea8ff;
+            --danger: #dc3545;
+            --warning: #f59f00;
+            --success: #2f9e44;
+            --border: #273554;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 20% 20%, #1d2b45 0%, transparent 45%),
+                radial-gradient(circle at 80% 0%, #14314a 0%, transparent 35%),
+                linear-gradient(180deg, #0b111d 0%, #090f1a 100%);
+            min-height: 100vh;
+            padding: 32px 16px 60px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .title {
+            margin: 0 0 8px;
+            font-size: 1.95rem;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .group {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: rgba(15, 25, 42, 0.6);
+            margin-bottom: 16px;
+        }
+
+        .group h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: #c7d5ea;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 5px;
+            color: #c0cde0;
+        }
+
+        input, select {
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid #34476f;
+            border-radius: 8px;
+            padding: 10px 11px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #1685d8, #2ea8ff);
+            color: #07121f;
+            cursor: pointer;
+        }
+
+        .hint {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .feedback {
+            margin-top: 18px;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid transparent;
+        }
+
+        .feedback.error {
+            background: rgba(220, 53, 69, 0.16);
+            border-color: rgba(220, 53, 69, 0.35);
+            color: #ffd3d8;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            background: rgba(10, 18, 32, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .metric strong {
+            font-size: 1.05rem;
+        }
+
+        .result-header {
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid rgba(46, 168, 255, 0.35);
+            background: rgba(46, 168, 255, 0.08);
+            border-radius: 12px;
+        }
+
+        .result-header h3 {
+            margin: 0 0 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .promo {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+            background: rgba(47, 158, 68, 0.22);
+            color: #d3f9d8;
+            border: 1px solid rgba(47, 158, 68, 0.45);
+        }
+
+        .score {
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .product-id {
+            font-family: Consolas, monospace;
+            font-size: 0.78rem;
+            color: #dbeafe;
+            word-break: break-all;
+        }
+
+        .meta {
+            margin-top: 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .small {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 800px) {
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Mission B4 -- Recommandation de Promotions Ciblees</h1>
+
+            <p class="subtitle">
+                Objectif : augmenter les ventes via des promotions ciblees.
+                Le systeme analyse l'historique des ventes, la tendance recente,
+                le chiffre d'affaires et les frais de livraison pour recommander la meilleure promotion par produit.
+            </p>
+        </header>
+
+        <section class="card">
+            <div class="group">
+                <h3>Resume dataset Promotions Ciblees E-commerce</h3>
+
+                <div class="metric-grid">
+                    <div class="metric">
+                        <span>Lignes de ventes</span>
+                        <strong>{{ summary.rows }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Commandes</span>
+                        <strong>{{ summary.orders_count }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Produits</span>
+                        <strong>{{ summary.products_count }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Categories</span>
+                        <strong>{{ summary.categories_count }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Chiffre d'affaires</span>
+                        <strong>{{ "{:,.2f}".format(summary.total_revenue).replace(",", " ") }}</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Periode</span>
+                        <strong>{{ summary.min_date }} → {{ summary.max_date }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" novalidate>
+                <div class="group">
+                    <h3>Parametres de recommandation</h3>
+
+                    <div class="grid">
+                        <div>
+                            <label for="category">Categorie</label>
+                            <select name="category" id="category">
+                                <option value="__ALL__" {% if form_values.get('category') == '__ALL__' %}selected{% endif %}>
+                                    Toutes les categories
+                                </option>
+
+                                {% for category in categories %}
+                                <option value="{{ category }}" {% if form_values.get('category') == category %}selected{% endif %}>
+                                    {{ category }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="objective">Objectif business</label>
+                            <select name="objective" id="objective">
+                                {% for key, label in objectives.items() %}
+                                <option value="{{ key }}" {% if form_values.get('objective') == key %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="budget">Budget promotion</label>
+                            <select name="budget" id="budget">
+                                {% for key, label in budgets.items() %}
+                                <option value="{{ key }}" {% if form_values.get('budget') == key %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="top_n">Nombre de recommandations</label>
+                            <input
+                                type="number"
+                                min="1"
+                                max="50"
+                                step="1"
+                                name="top_n"
+                                id="top_n"
+                                value="{{ form_values.get('top_n', '10') }}"
+                            >
+                        </div>
+                    </div>
+
+                    <p class="hint" style="margin-top:10px;">
+                        Le score de priorite donne plus d'importance aux produits avec ventes recentes faibles,
+                        tendance negative, frais de livraison eleves et potentiel de chiffre d'affaires.
+                    </p>
+                </div>
+
+                <button type="submit">Generer les promotions recommandees</button>
+            </form>
+
+            {% if error_message %}
+            <div class="feedback error">
+                <strong>Erreur :</strong> {{ error_message }}
+            </div>
+            {% endif %}
+
+            {% if result %}
+            <div class="result-header">
+                <h3>Resultat de recommandation</h3>
+
+                <p class="small">
+                    Objectif : <strong>{{ result.objective_label }}</strong> |
+                    Budget : <strong>{{ result.budget_label }}</strong> |
+                    Nombre : <strong>{{ result.top_n }}</strong>
+                </p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Categorie</th>
+                        <th>Promotion recommandee</th>
+                        <th>Raison</th>
+                        <th>Score</th>
+                        <th>Ventes</th>
+                        <th>CA</th>
+                        <th>Tendance 30j</th>
+                        <th>Derniere vente</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in result.recommendations %}
+                    <tr>
+                        <td>
+                            <div class="product-id">{{ r.product_id }}</div>
+                        </td>
+
+                        <td>{{ r.category }}</td>
+
+                        <td>
+                            <span class="promo">{{ r.promotion }}</span>
+                            <div class="small" style="margin-top:6px;">
+                                {{ r.explanation }}
+                            </div>
+                        </td>
+
+                        <td>{{ r.reason }}</td>
+
+                        <td>
+                            <span class="score">{{ r.priority_score }}</span>
+                        </td>
+
+                        <td>
+                            Total : <strong>{{ r.total_quantity }}</strong><br>
+                            Recent 30j : <strong>{{ r.recent_30_quantity }}</strong><br>
+                            Avant 30j : <strong>{{ r.previous_30_quantity }}</strong>
+                        </td>
+
+                        <td>
+                            {{ "{:,.2f}".format(r.total_revenue).replace(",", " ") }}<br>
+                            <span class="small">Prix moy. {{ "{:,.2f}".format(r.avg_price).replace(",", " ") }}</span>
+                        </td>
+
+                        <td>
+                            {% if r.trend_percent > 0 %}
+                                +{{ "{:,.2f}".format(r.trend_percent).replace(",", " ") }}%
+                            {% else %}
+                                {{ "{:,.2f}".format(r.trend_percent).replace(",", " ") }}%
+                            {% endif %}
+                        </td>
+
+                        <td>{{ r.days_since_last_sale }} jours</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            <p class="meta">Mahdi Mzoughi -- Mission B4 -- Promotions Ciblees -- Deploiement Flask</p>
+        </section>
+    </div>
+</body>
+</html>
